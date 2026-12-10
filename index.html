@@ -100,7 +100,9 @@ async function btConnect(dev){
   try{
     const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:["battery_service"]});
     return await btAttach(d,dev);
-  }catch(e){if(e.name!=="NotFoundError")toast("Falha ao conectar: "+e.message);return null}
+  }catch(e){
+    if(/permissions policy|not allowed|SecurityError/i.test(e.message+e.name)){live[dev.id]={gatt:null,device:null,battery:null,audioOnly:true};return live[dev.id]}
+    if(e.name!=="NotFoundError")toast("Falha ao conectar: "+e.message);return null}
 }
 async function btAttach(d,dev){
   let server=null;
