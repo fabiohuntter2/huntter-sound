@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1a">
+<title>Huntter Sound</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#1a1a1a;--card:#2a2c31;--card2:#33363c;--tx:#fff;--mut:#9a9da4;--acc:#ff3c1f;--c1:#19d3f3;--c2:#b13cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+main{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 28px) 20px 24px}
+h1.big{font-size:44px;line-height:1;margin:18px 0 28px;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase}
+.logo{font-size:40px;font-weight:900;letter-spacing:-2px;line-height:1}
+.logo i{color:var(--acc);font-style:normal}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.circle{width:46px;height:46px;border-radius:50%;background:#4a4c50;display:grid;place-items:center}
+.card{background:var(--card);border-radius:26px;padding:22px;margin-bottom:18px}
+.dev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dev-name{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.5px}
+.dev-st{color:var(--mut);margin-top:6px;font-size:15px}
+.dev-st.on{color:#4ade80}
+.speaker{display:grid;place-items:center;padding:44px 0 34px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:20px 18px;margin-bottom:14px;font-weight:600;font-size:18px;width:100%;text-align:left}
+.row span.g{margin-left:auto;color:var(--mut)}
+.sec{color:#fff;font-weight:700;font-size:20px;margin:28px 0 12px}
+.group{background:var(--card);border-radius:16px;overflow:hidden}
+.group .row{border-radius:0;margin:0;background:none;padding:22px 18px}
+.ver{text-align:center;color:var(--mut);margin-top:30px;font-size:15px}
+nav{display:flex;justify-content:space-around;padding:12px 0 calc(env(safe-area-inset-bottom) + 14px);background:var(--bg)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.6;padding:6px 40px}
+nav button.on{opacity:1}
+nav button.on::after{content:"";width:34px;height:5px;border-radius:3px;background:var(--acc)}
+nav button:not(.on)::after{content:"";height:5px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mut);margin-bottom:10px;font-size:16px}
+.ring{width:190px;height:190px;border-radius:50%;position:relative;display:grid;place-items:center}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from var(--rot,0deg),var(--r1,#19d3f3),var(--r2,#b13cff),var(--r1,#19d3f3));-webkit-mask:radial-gradient(circle,transparent 56%,#000 58%);mask:radial-gradient(circle,transparent 56%,#000 58%);filter:drop-shadow(0 0 var(--glow,14px) var(--r2,#b13cff));transition:filter .08s}
+.ring b{width:34px;height:34px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-size:10px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chip{background:var(--card2);padding:10px 16px;border-radius:999px;font-size:15px}
+.chip.on{background:var(--acc)}
+label.l{display:block;color:var(--mut);font-size:14px;margin:16px 0 6px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=color]{width:100%;background:var(--card2);border:0;color:#fff;padding:14px;border-radius:12px;font:inherit}
+input[type=color]{height:48px;padding:4px}
+.btn{background:var(--acc);padding:15px 20px;border-radius:14px;font-weight:700;width:100%;margin-top:14px}
+.btn.alt{background:var(--card2)}
+.btn.red{background:#5a2420}
+.eq{display:flex;gap:10px;justify-content:space-between;height:120px;margin-top:8px}
+.eq div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.eq input{writing-mode:vertical-lt;direction:rtl;height:90px;width:30px}
+.mut{color:var(--mut);font-size:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.np{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.np span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"><main id="view"></main>
+<nav><button id="t-home" onclick="go('home')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="15" r="3.5"/></svg></button>
+<button id="t-set" onclick="go('settings')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
+<div class="toast" id="toast"></div></div>
+<script>
+// ===== i18n =====
+const T={pt:{products:"Produtos",settings:"CONFIGURAÇÕES",account:"Conta do usuário",add:"Adicionar novo produto",general:"Geral",perm:"Permissões e conexões",lang:"Idioma",legal:"Informações legais",version:"Versão do Aplicativo",unavail:"Indisponível",conn:"Conectado",connect:"Conectar via Bluetooth",disc:"Desconectar",back:"Voltar",none:"Nenhum produto ainda.",rename:"Renomear",remove:"Remover produto",name:"Nome",save:"Salvar",lights:"Luzes",volume:"Volume",eq:"Equalizador",player:"Tocar música do celular",pick:"Escolher músicas",battery:"Bateria",scan:"Procurar caixa por Bluetooth",manual:"Adicionar manualmente",prodname:"Nome da caixa",cancel:"Cancelar"},
+en:{products:"Products",settings:"SETTINGS",account:"User Account",add:"Add new product",general:"General",perm:"Permissions and connections",lang:"Language",legal:"Legal information",version:"App version",unavail:"Unavailable",conn:"Connected",connect:"Connect via Bluetooth",disc:"Disconnect",back:"Back",none:"No products yet.",rename:"Rename",remove:"Remove product",name:"Name",save:"Save",lights:"Lights",volume:"Volume",eq:"Equalizer",player:"Play music from phone",pick:"Choose songs",battery:"Battery",scan:"Scan for speaker via Bluetooth",manual:"Add manually",prodname:"Speaker name",cancel:"Cancel"}};
+const S=JSON.parse(localStorage.getItem("hs")||"null")||{lang:"pt",user:"",devices:[{id:"d1",name:"JBL GRUPO HUNTTER",mode:"cycle",c1:"#19d3f3",c2:"#b13cff",vol:0.8,eq:[0,0,0,0,0]}]};
+const save=()=>localStorage.setItem("hs",JSON.stringify(S));
+const t=k=>T[S.lang][k]||k;
+const $=s=>document.querySelector(s);
+const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.x);toast.x=setTimeout(()=>e.classList.remove("on"),2800)};
+const chev='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ===== Bluetooth / runtime =====
+const live={}; // id -> {gatt, battery, device}
+const ringHTML=(d,big)=>`<div class="ring" data-ring style="--r1:${d.c1};--r2:${d.c2};${big?"":"width:130px;height:130px"}"><b>HS</b></div>`;
+function speakerSVG(d){return `<div class="speaker"><div style="width:190px;padding:18px 18px 22px;border-radius:22px;background:#0e0e10;border:2px solid #333;display:grid;place-items:center;box-shadow:0 10px 30px #0008">${ringHTML(d,false)}</div></div>`}
+function isOn(id){return !!(live[id]&&live[id].gatt&&live[id].gatt.connected)}
+
+async function btConnect(dev){
+  if(!navigator.bluetooth){toast("Seu navegador não suporta Web Bluetooth. Use Chrome no Android.");return null}
+  try{
+    const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:["battery_service"]});
+    return await btAttach(d,dev);
+  }catch(e){if(e.name!=="NotFoundError")toast("Falha ao conectar: "+e.message);return null}
+}
+async function btAttach(d,dev){
+  const server=await d.gatt.connect();
+  const rec=live[dev.id]={gatt:server,device:d,battery:null};
+  d.addEventListener("gattserverdisconnected",()=>{if(S.cur===dev.id||S.page==="home")render()});
+  try{const sv=await server.getPrimaryService("battery_service");const ch=await sv.getCharacteristic("battery_level");rec.battery=(await ch.readValue()).getUint8(0)}catch{}
+  dev.btName=d.name||dev.btName;save();return rec;
+}
+
+// ===== Audio player (volume, EQ, visual reativo) =====
+const P={ctx:null,el:null,filters:[],gain:null,an:null,list:[],i:0};
+const BANDS=[60,230,910,3600,14000],EQPRE={Plano:[0,0,0,0,0],"Graves+":[8,5,0,-1,0],Voz:[-3,0,4,4,0],Festa:[6,3,-2,3,6]};
+function audioInit(dev){
+  if(P.ctx)return;
+  P.ctx=new (window.AudioContext||window.webkitAudioContext)();P.el=new Audio();P.el.crossOrigin="anonymous";
+  const src=P.ctx.createMediaElementSource(P.el);let node=src;
+  P.filters=BANDS.map((f,i)=>{const b=P.ctx.createBiquadFilter();b.type=i==0?"lowshelf":i==4?"highshelf":"peaking";b.frequency.value=f;b.gain.value=dev.eq[i];node.connect(b);node=b;return b});
+  P.gain=P.ctx.createGain();P.an=P.ctx.createAnalyser();P.an.fftSize=256;
+  node.connect(P.gain);P.gain.connect(P.an);P.an.connect(P.ctx.destination);
+  P.el.addEventListener("ended",()=>playIdx(P.i+1));
+}
+function playIdx(i){if(!P.list.length)return;P.i=(i+P.list.length)%P.list.length;P.el.src=URL.createObjectURL(P.list[P.i]);P.ctx.resume();P.el.play();const n=$("#np");if(n)n.textContent=P.list[P.i].name}
+// anel animado
+let rot=0,last=0;
+function loop(ts){
+  const dev=S.devices.find(d=>d.id===S.cur);const r=document.querySelector("[data-ring]");
+  if(r&&dev){
+    let lvl=0;
+    if(P.an&&P.el&&!P.el.paused){const a=new Uint8Array(P.an.frequencyBinCount);P.an.getByteFrequencyData(a);lvl=a.slice(0,8).reduce((x,y)=>x+y,0)/8/255}
+    const m=dev.mode;
+    rot=(rot+(m==="static"?0:m==="party"?4:1.2))%360;
+    r.style.setProperty("--rot",rot+"deg");
+    const base=m==="pulse"?8+8*Math.sin(ts/300):10;
+    r.style.setProperty("--glow",(base+lvl*34)+"px");
+    r.style.setProperty("--r1",m==="party"?`hsl(${(ts/8)%360} 90% 55%)`:dev.c1);
+    r.style.setProperty("--r2",m==="party"?`hsl(${(ts/8+120)%360} 90% 55%)`:dev.c2);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ===== Telas =====
+function go(p,id){S.page=p;S.cur=id||null;render()}
+function render(){
+  const v=$("#view");$("#t-home").classList.toggle("on",["home","device","add"].includes(S.page));$("#t-set").classList.toggle("on",S.page.startsWith("set"));
+  v.scrollTop=0;
+  const R={home,device,add,settings,"set-account":setAccount,"set-perm":setPerm,"set-lang":setLang,"set-legal":setLegal};(R[S.page]||home)(v);
+}
+function home(v){
+  v.innerHTML=`<div class="top"><div class="logo">HUNTTER<i>.</i></div><button class="circle" onclick="go('add')" aria-label="+"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button></div>`+
+  (S.devices.length?S.devices.map(d=>`<div class="card" onclick="go('device','${d.id}')"><div class="dev-head"><div><div class="dev-name" style="${isOn(d.id)?"":"opacity:.45"}">${esc(d.name)}</div><div class="dev-st ${isOn(d.id)?"on":""}">${isOn(d.id)?t("conn"):t("unavail")}</div></div>${chev}</div>${speakerSVG(d)}</div>`).join(""):`<div class="empty">${t("none")}</div>`);
+}
+function device(v){
+  const d=S.devices.find(x=>x.id===S.cur);if(!d)return go("home");
+  const on=isOn(d.id),bat=live[d.id]&&live[d.id].battery;
+  v.innerHTML=`<button class="back" onclick="go('home')">‹ ${t("back")}</button>
+  <div class="card"><div class="dev-name">${esc(d.name)}</div><div class="dev-st ${on?"on":""}">${on?t("conn")+(bat!=null?" · "+t("battery")+" "+bat+"%":""):t("unavail")}</div>${speakerSVG(d)}
+  <button class="btn" onclick="toggleConn()">${on?t("disc"):t("connect")}</button></div>
+  <div class="card"><div class="sec" style="margin-top:0">${t("lights")}</div>
+  <div class="chips">${[["cycle","Ciclo"],["pulse","Pulso"],["static","Estático"],["party","Festa"]].map(([k,n])=>`<button class="chip ${d.mode===k?"on":""}" onclick="setMode('${k}')">${n}</button>`).join("")}</div>
+  <label class="l">Cor 1</label><input type="color" value="${d.c1}" oninput="setC('c1',this.value)"><label class="l">Cor 2</label><input type="color" value="${d.c2}" oninput="setC('c2',this.value)"></div>
+  <div class="card"><div class="sec" style="margin-top:0">${t("player")}</div>
+  <div class="np"><span id="np">—</span><span><button class="chip" onclick="playIdx(P.i-1)">⏮</button> <button class="chip" onclick="pp()">⏯</button> <button class="chip" onclick="playIdx(P.i+1)">⏭</button></span></div>
+  <input id="files" type="file" accept="audio/*" multiple hidden onchange="pick(this.files)"><button class="btn alt" onclick="$('#files').click()">${t("pick")}</button>
+  <label class="l">${t("volume")}</label><input type="range" min="0" max="1" step="0.01" value="${d.vol}" oninput="setVol(this.value)">
+  <label class="l">${t("eq")}</label><div class="chips">${Object.keys(EQPRE).map(k=>`<button class="chip" onclick="setEq('${k}')">${k}</button>`).join("")}</div>
+  <div class="eq">${BANDS.map((f,i)=>`<div><input type="range" min="-12" max="12" step="1" value="${d.eq[i]}" oninput="setEqBand(${i},this.value)" id="eq${i}">${f<1000?f:f/1000+"k"}</div>`).join("")}</div></div>
+  <div class="card"><label class="l" style="margin-top:0">${t("rename")}</label><input type="text" id="rn" value="${esc(d.name)}"><button class="btn alt" onclick="rename()">${t("save")}</button><button class="btn red" onclick="removeDev()">${t("remove")}</button></div>`;
+  audioInit(d);
+}
+const cur=()=>S.devices.find(d=>d.id===S.cur);
+async function toggleConn(){const d=cur();if(isOn(d.id)){live[d.id].gatt.disconnect();delete live[d.id];render();return}const r=await btConnect(d);if(r){toast(t("conn"));render()}}
+function setMode(m){cur().mode=m;save();render()}
+function setC(k,val){cur()[k]=val;save()}
+function setVol(x){cur().vol=+x;if(P.gain)P.gain.gain.value=+x;if(P.el)P.el.volume=1;save()}
+function setEq(n){const d=cur();d.eq=[...EQPRE[n]];d.eq.forEach((g,i)=>{P.filters[i]&&(P.filters[i].gain.value=g);const e=$("#eq"+i);if(e)e.value=g});save()}
+function setEqBand(i,x){cur().eq[i]=+x;P.filters[i]&&(P.filters[i].gain.value=+x);save()}
+function pick(f){P.list=[...f];if(P.list.length){audioInit(cur());P.gain.gain.value=cur().vol;playIdx(0)}}
+function pp(){if(!P.el||!P.list.length)return;P.ctx.resume();P.el.paused?P.el.play():P.el.pause()}
+function rename(){const n=$("#rn").value.trim();if(n){cur().name=n;save();toast("OK");render()}}
+function removeDev(){if(confirm(t("remove")+"?")){S.devices=S.devices.filter(d=>d.id!==S.cur);save();go("home")}}
+function add(v){
+  v.innerHTML=`<button class="back" onclick="go('settings')">‹ ${t("back")}</button><h1 class="big" style="font-size:32px">${t("add")}</h1>
+  <button class="btn" onclick="scanAdd()">${t("scan")}</button>
+  <label class="l" style="margin-top:26px">${t("prodname")}</label><input type="text" id="nn" placeholder="JBL Partybox"><button class="btn alt" onclick="manualAdd()">${t("manual")}</button>`;
+}
+async function scanAdd(){
+  if(!navigator.bluetooth)return toast("Seu navegador não suporta Web Bluetooth. Use Chrome no Android.");
+  try{
+    const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:["battery_service"]});
+    const dev={id:"d"+Date.now(),name:d.name||"Caixa de som",mode:"cycle",c1:"#19d3f3",c2:"#b13cff",vol:0.8,eq:[0,0,0,0,0]};S.devices.push(dev);save();
+    try{await btAttach(d,dev)}catch{}go("home");
+  }catch(e){if(e.name!=="NotFoundError")toast(e.message)}
+}
+function manualAdd(){const n=($("#nn").value||"").trim();if(!n)return;S.devices.push({id:"d"+Date.now(),name:n,mode:"cycle",c1:"#19d3f3",c2:"#b13cff",vol:0.8,eq:[0,0,0,0,0]});save();go("home")}
+function settings(v){
+  v.innerHTML=`<h1 class="big">${t("settings")}</h1>
+  <button class="row" onclick="go('set-account')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg>${t("account")}<span class="g">${chev}</span></button>
+  <button class="row" onclick="go('add')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="15" r="3.5"/></svg>${t("add")}<span class="g">${chev}</span></button>
+  <div class="sec">${t("general")}</div><div class="group">
+  <button class="row" onclick="go('set-perm')">🛡️ ${t("perm")}<span class="g">${chev}</span></button>
+  <button class="row" onclick="go('set-lang')">🌐 ${t("lang")}<span class="g">${chev}</span></button>
+  <button class="row" onclick="go('set-legal')">©️ ${t("legal")}<span class="g">${chev}</span></button></div>
+  <div class="ver">${t("version")}: 1.0.0</div>`;
+}
+const sub=(title,body)=>v=>{v.innerHTML=`<button class="back" onclick="go('settings')">‹ ${t("back")}</button><h1 class="big" style="font-size:32px">${title}</h1>${body}`};
+function setAccount(v){sub(t("account"),`<label class="l">${t("name")}</label><input type="text" id="un" value="${esc(S.user)}" placeholder="Fabio Huntter"><button class="btn" onclick="S.user=$('#un').value;save();toast('OK')">${t("save")}</button><p class="mut">Os dados ficam só neste aparelho.</p>`)(v)}
+function setPerm(v){sub(t("perm"),`<div class="card"><b>Bluetooth (Web Bluetooth)</b><p class="mut">${navigator.bluetooth?"✅ Disponível neste navegador":"❌ Não disponível. Use Chrome no Android."}</p></div><div class="card"><b>Dispositivos conectados</b><p class="mut">${S.devices.filter(d=>isOn(d.id)).map(d=>esc(d.name)).join(", ")||"Nenhum"}</p></div><p class="mut">O navegador pede permissão cada vez que você procura uma caixa. Para revogar, use as configurações do site no navegador.</p>`)(v)}
+function setLang(v){sub(t("lang"),`<div class="group">${[["pt","Português (Brasil)"],["en","English"]].map(([k,n])=>`<button class="row" onclick="S.lang='${k}';save();go('set-lang')">${n}<span class="g">${S.lang===k?"✓":""}</span></button>`).join("")}</div>`)(v)}
+function setLegal(v){sub(t("legal"),`<p class="mut">Huntter Sound é um app independente do Grupo Huntter para controlar sua caixa de som. Não é um produto oficial de nenhuma fabricante. Marcas citadas pertencem aos seus donos.</p>`)(v)}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+S.page="home";render();
+</script>
+</body>
+</html>
