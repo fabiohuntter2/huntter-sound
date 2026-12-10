@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1a1a">
 <title>Huntter Sound</title>
+<meta name="claude:search" content="App de controle para caixa de som Bluetooth com tela de produtos e configurações. Mostra o card da caixa com anel de luz colorido, modos de luz, player de músicas com volume e equalizador. Visual escuro no estilo de apps de caixas de som, como um painel de caixa portátil.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
@@ -82,7 +83,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const live={}; // id -> {gatt, battery, device}
 const ringHTML=(d,big)=>`<div class="ring" data-ring style="--r1:${d.c1};--r2:${d.c2};${big?"":"width:130px;height:130px"}"><b>HS</b></div>`;
 function speakerSVG(d){return `<div class="speaker"><div style="width:190px;padding:18px 18px 22px;border-radius:22px;background:#0e0e10;border:2px solid #333;display:grid;place-items:center;box-shadow:0 10px 30px #0008">${ringHTML(d,false)}</div></div>`}
-function isOn(id){return !!(live[id]&&live[id].gatt&&live[id].gatt.connected)}
+function isOn(id){return !!(live[id]&&(live[id].audioOnly||(live[id].gatt&&live[id].gatt.connected)))}
 
 async function btConnect(dev){
   if(!navigator.bluetooth){toast("Seu navegador não suporta Web Bluetooth. Use Chrome no Android.");return null}
@@ -92,10 +93,11 @@ async function btConnect(dev){
   }catch(e){if(e.name!=="NotFoundError")toast("Falha ao conectar: "+e.message);return null}
 }
 async function btAttach(d,dev){
-  const server=await d.gatt.connect();
-  const rec=live[dev.id]={gatt:server,device:d,battery:null};
+  let server=null;
+  try{server=await d.gatt.connect()}catch(e){}
+  const rec=live[dev.id]={gatt:server,device:d,battery:null,audioOnly:!server};
   d.addEventListener("gattserverdisconnected",()=>{if(S.cur===dev.id||S.page==="home")render()});
-  try{const sv=await server.getPrimaryService("battery_service");const ch=await sv.getCharacteristic("battery_level");rec.battery=(await ch.readValue()).getUint8(0)}catch{}
+  if(server)try{const sv=await server.getPrimaryService("battery_service");const ch=await sv.getCharacteristic("battery_level");rec.battery=(await ch.readValue()).getUint8(0)}catch{}
   dev.btName=d.name||dev.btName;save();return rec;
 }
 
@@ -146,8 +148,8 @@ function device(v){
   const d=S.devices.find(x=>x.id===S.cur);if(!d)return go("home");
   const on=isOn(d.id),bat=live[d.id]&&live[d.id].battery;
   v.innerHTML=`<button class="back" onclick="go('home')">‹ ${t("back")}</button>
-  <div class="card"><div class="dev-name">${esc(d.name)}</div><div class="dev-st ${on?"on":""}">${on?t("conn")+(bat!=null?" · "+t("battery")+" "+bat+"%":""):t("unavail")}</div>${speakerSVG(d)}
-  <button class="btn" onclick="toggleConn()">${on?t("disc"):t("connect")}</button></div>
+  <div class="card"><div class="dev-name">${esc(d.name)}</div><div class="dev-st ${on?"on":""}">${on?t("conn")+(live[d.id].audioOnly?" · áudio pelo Bluetooth do celular":"")+(bat!=null?" · "+t("battery")+" "+bat+"%":""):t("unavail")}</div>${speakerSVG(d)}
+  <p class="mut" style="margin:14px 0 0">Dica: conecte a caixa primeiro no Bluetooth do celular (Configurações). Depois toque abaixo e escolha a caixa na lista. Caixas simples tocam o som do celular, mas não aceitam comandos do app.</p><button class="btn" onclick="toggleConn()">${on?t("disc"):t("connect")}</button></div>
   <div class="card"><div class="sec" style="margin-top:0">${t("lights")}</div>
   <div class="chips">${[["cycle","Ciclo"],["pulse","Pulso"],["static","Estático"],["party","Festa"]].map(([k,n])=>`<button class="chip ${d.mode===k?"on":""}" onclick="setMode('${k}')">${n}</button>`).join("")}</div>
   <label class="l">Cor 1</label><input type="color" value="${d.c1}" oninput="setC('c1',this.value)"><label class="l">Cor 2</label><input type="color" value="${d.c2}" oninput="setC('c2',this.value)"></div>
@@ -161,7 +163,7 @@ function device(v){
   audioInit(d);
 }
 const cur=()=>S.devices.find(d=>d.id===S.cur);
-async function toggleConn(){const d=cur();if(isOn(d.id)){live[d.id].gatt.disconnect();delete live[d.id];render();return}const r=await btConnect(d);if(r){toast(t("conn"));render()}}
+async function toggleConn(){const d=cur();if(isOn(d.id)){try{live[d.id].gatt&&live[d.id].gatt.disconnect()}catch{}delete live[d.id];render();return}const r=await btConnect(d);if(r){toast(r.audioOnly?"Caixa selecionada. Ela não aceita comandos pelo app, mas o som sai por ela normalmente.":t("conn"));render()}}
 function setMode(m){cur().mode=m;save();render()}
 function setC(k,val){cur()[k]=val;save()}
 function setVol(x){cur().vol=+x;if(P.gain)P.gain.gain.value=+x;if(P.el)P.el.volume=1;save()}
